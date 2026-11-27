@@ -1,0 +1,245 @@
+<div
+  class="modal-overlay"
+  role="region"
+  aria-label="Fons del modal"
+  (keyup.escape)="cancelar()">
+
+  <div
+    class="modal-container"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    (click)="$event.stopPropagation()"
+    (keyup)="$event.stopPropagation()">
+
+    <!-- Capçalera del Modal -->
+    <header class="modal-header">
+      <h2>{{ soci() ? 'Editar Soci' : 'Nou Soci' }}</h2>
+      <button type="button" class="btn-close" (click)="cancelar()" aria-label="Tancar modal">&times;</button>
+    </header>
+
+    <!-- Formulari del Soci -->
+    <form (ngSubmit)="guardar()" #formSoci="ngForm" class="modal-body">
+
+      <!-- Fila 1: Núm. Soci + Username (4 dígits) -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="soci_id">Núm. Soci *</label>
+          <input
+            type="number"
+            id="soci_id"
+            name="soci_id"
+            required
+            min="1"
+            class="form-control"
+            placeholder="Ex: 74"
+            [disabled]="esEdicio()"
+            [ngModel]="sociIdInput()"
+            (ngModelChange)="onSociIdChange($event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="username">Username (4 dígits) *</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            required
+            minlength="3"
+            class="form-control"
+            placeholder="Ex: 0074"
+            [readonly]="!esEdicio()"
+            [ngModel]="usernameInput()"
+            (ngModelChange)="usernameInput.set($event)"
+          />
+        </div>
+      </div>
+
+      <!-- Fila 2: Nom + Cognoms -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="name">Nom *</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            required
+            class="form-control"
+            placeholder="Ex: Joan"
+            [ngModel]="nomInput()"
+            (ngModelChange)="nomInput.set($event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="surnames">Cognoms *</label>
+          <input
+            type="text"
+            id="surnames"
+            name="surnames"
+            required
+            class="form-control"
+            placeholder="Ex: Garcia Pujol"
+            [ngModel]="cognomsInput()"
+            (ngModelChange)="cognomsInput.set($event)"
+          />
+        </div>
+      </div>
+
+      <!-- Fila 3: DNI/NIE + Telèfon (opcionals) -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="dni">DNI / NIE</label>
+          <input
+            type="text"
+            id="dni"
+            name="dni"
+            class="form-control"
+            placeholder="Ex: 12345678A"
+            [ngModel]="dniInput()"
+            (ngModelChange)="dniInput.set($event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="telefon">Telèfon</label>
+          <input
+            type="tel"
+            id="telefon"
+            name="telefon"
+            class="form-control"
+            placeholder="Ex: 600123456"
+            [ngModel]="telefonInput()"
+            (ngModelChange)="telefonInput.set($event)"
+          />
+        </div>
+      </div>
+
+      <!-- Fila 4: Data Naixement + Sexe -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="data_naixement">Data naixement *</label>
+          <input
+            type="date"
+            id="data_naixement"
+            name="data_naixement"
+            required
+            class="form-control"
+            [ngModel]="dataNaixementInput()"
+            (ngModelChange)="dataNaixementInput.set($event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="sexe">Sexe *</label>
+          <select
+            id="sexe"
+            name="sexe"
+            required
+            class="form-control"
+            [ngModel]="sexeInput()"
+            (ngModelChange)="sexeInput.set($event)">
+            <option value="">-- Selecciona --</option>
+            <option value="H">Home</option>
+            <option value="D">Dona</option>
+            <option value="A">Altre / No indica</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Fila 5: Població + Província -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="poblacio">Població *</label>
+          <input
+            type="text"
+            id="poblacio"
+            name="poblacio"
+            required
+            class="form-control"
+            placeholder="Ex: Les Borges Blanques"
+            [ngModel]="poblacioInput()"
+            (ngModelChange)="poblacioInput.set($event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="provincia">Província *</label>
+          <input
+            type="text"
+            id="provincia"
+            name="provincia"
+            required
+            class="form-control"
+            placeholder="Ex: Lleida"
+            [ngModel]="provinciaInput()"
+            (ngModelChange)="provinciaInput.set($event)"
+          />
+        </div>
+      </div>
+
+      <!-- Fila 6: Data Alta + Data Baixa -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="data_alta">Data d'alta *</label>
+          <input
+            type="date"
+            id="data_alta"
+            name="data_alta"
+            required
+            class="form-control"
+            [ngModel]="dataAltaInput()"
+            (ngModelChange)="dataAltaInput.set($event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="data_baixa">Data de baixa</label>
+          <input
+            type="date"
+            id="data_baixa"
+            name="data_baixa"
+            class="form-control"
+            [ngModel]="dataBaixaInput()"
+            (ngModelChange)="dataBaixaInput.set($event)"
+          />
+        </div>
+      </div>
+
+      <!-- Fila 7: Motiu de baixa -->
+      <div class="form-group">
+        <label for="motiu_baixa">Motiu de baixa</label>
+        <input
+          type="text"
+          id="motiu_baixa"
+          name="motiu_baixa"
+          class="form-control"
+          placeholder="Ex: Baixa voluntària, canvi de residència..."
+          [ngModel]="motiuBaixaInput()"
+          (ngModelChange)="motiuBaixaInput.set($event)"
+        />
+      </div>
+
+      <!-- Botons d'Acció -->
+      <footer class="modal-footer">
+        <app-button-custom
+          type="button"
+          variant="outline"
+          (btnClick)="cancelar()">
+          Cancel·lar
+        </app-button-custom>
+
+        <app-button-custom
+          type="submit"
+          variant="primary"
+          [disabled]="!formSoci.valid"
+          [loading]="guardant()">
+          {{ soci() ? 'Editar Soci' : 'Crear Soci' }}
+        </app-button-custom>
+      </footer>
+
+    </form>
+
+  </div>
+</div>

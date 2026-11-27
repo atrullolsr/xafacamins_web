@@ -1,0 +1,133 @@
+<main class="gestio-socis-container">
+  <!-- Capçalera amb títol i botó de Nou Soci -->
+  <header class="page-header">
+    <div class="header-content">
+      <div>
+        <h1>Gestió de Socis</h1>
+        <p class="subtitle">Administra l'alta, edició i permisos dels socis de l'associació.</p>
+      </div>
+
+      <app-button-custom
+        type="button"
+        variant="primary"
+        (btnClick)="modalSoci.open()">
+        Nou Soci
+      </app-button-custom>
+    </div>
+  </header>
+
+  <!-- Targeta de Filtres i Cerca (Estil 100% idèntic a Caminades) -->
+  <section class="select-card">
+    <div class="filters-row">
+      <div class="form-group col-cerca">
+        <label for="inputCercaSoci">Cerca per Nom, Cognoms, #Soci o Email:</label>
+        <input
+          id="inputCercaSoci"
+          type="text"
+          class="input-search-field"
+          placeholder="🔍 Cerca per nom, cognoms, #soci o email..."
+          [ngModel]="cerca()"
+          (ngModelChange)="cerca.set($event)"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Contingut principal / Taula -->
+  <section class="admin-card">
+    <div class="table-header-info">
+      <span>Mostrant <strong>{{ socisFiltrats().length }}</strong> de <strong>{{ socis().length }}</strong> socis</span>
+    </div>
+
+    @if (carregant()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Carregant llista de socis...</p>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table-socis">
+          <thead>
+            <tr>
+              <th># Soci</th>
+              <th>Nom i Cognoms</th>
+              <th>Email</th>
+              <th>Rol</th>
+              <th class="text-right">Accions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (soci of socisFiltrats(); track soci.idUsuari) {
+              <tr>
+                <td class="soci-id"><strong>#{{ soci.idUsuari }}</strong></td>
+                <td class="soci-name">
+                  {{ soci.nom }} {{ soci.cognoms }}
+                </td>
+                <td class="soci-email">{{ soci.email || '-' }}</td>
+                <td>
+                  <span class="badge-role" [class.admin]="soci.rol === 'admin'">
+                    {{ soci.rol === 'admin' ? 'Admin' : 'Soci' }}
+                  </span>
+                </td>
+                <td class="text-right actions-cell">
+                  <!-- Botó Editar -->
+                  <button
+                    type="button"
+                    class="btn-action edit"
+                    title="Editar dades del soci"
+                    (click)="modalSoci.open(soci)">
+                    ✏️
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn-action edit"
+                    title="Canviar contrasenya del soci"
+                    (click)="modalContrasenya.open(soci)">
+                    🔑
+                  </button>
+
+                  <!-- Botó Eliminar -->
+                  <button
+                    type="button"
+                    class="btn-action delete"
+                    title="Eliminar soci"
+                    (click)="confirmarEliminacio(soci)">
+                    🗑️
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty-table">
+                  @if (cerca()) {
+                    No s'ha trobat cap soci que coincideixi amb "{{ cerca() }}".
+                  } @else {
+                    Encara no hi ha cap soci registrat.
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <!-- Modals Renderitzats -->
+  @if (modalSoci.isOpen()) {
+    <app-form-modal-soci
+      [soci]="modalSoci.data()"
+      (tancat)="modalSoci.close()"
+      (guardat)="modalSoci.handleSuccess()">
+    </app-form-modal-soci>
+  }
+
+  @if (modalContrasenya.isOpen()) {
+    <app-form-modal-canvi-contrasenya
+      [soci]="modalContrasenya.data()"
+      (tancat)="modalContrasenya.close()"
+      (guardat)="modalContrasenya.handleSuccess()">
+    </app-form-modal-canvi-contrasenya>
+  }
+</main>

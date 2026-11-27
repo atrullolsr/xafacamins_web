@@ -1,0 +1,100 @@
+<div
+  class="modal-overlay"
+  role="region"
+  aria-label="Fons del modal"
+  (keyup.escape)="cancelar()">
+
+  <div
+    class="modal-container"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    (click)="$event.stopPropagation()"
+    (keyup)="$event.stopPropagation()">
+    
+    <header class="modal-header">
+      <div class="header-title">
+        <h2>Canviar Contrasenya</h2>
+        @if (soci()) {
+          <p class="user-subtitle">
+            Usuari: <strong>{{ soci()!.nom }} {{ soci()!.cognoms }} (#{{ soci()!.idUsuari }})</strong>
+          </p>
+        }
+      </div>
+      <button type="button" class="btn-close" (click)="cancelar()" aria-label="Tancar modal">&times;</button>
+    </header>
+
+    <form (ngSubmit)="guardar()" #formPass="ngForm" class="modal-body">
+      
+      @if (errorMsg()) {
+        <div class="error-banner">
+          ⚠️ {{ errorMsg() }}
+        </div>
+      }
+
+      @if (!esAdmin()) {
+        <div class="form-group">
+          <label for="vellaPass">Contrasenya Actual *</label>
+          <input
+            type="password"
+            id="vellaPass"
+            name="vellaPass"
+            required
+            class="form-control"
+            placeholder="Escriu la teva contrasenya actual"
+            [ngModel]="vellaContrasenyaInput()"
+            (ngModelChange)="vellaContrasenyaInput.set($event)"
+          />
+        </div>
+      }
+
+      <div class="form-group">
+        <label for="novaPass">Nova Contrasenya *</label>
+        <input
+          type="password"
+          id="novaPass"
+          name="novaPass"
+          required
+          minlength="8"
+          class="form-control"
+          placeholder="Mínim 8 caràcters"
+          [ngModel]="novaContrasenyaInput()"
+          (ngModelChange)="novaContrasenyaInput.set($event)"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPass">Repeteix la Nova Contrasenya *</label>
+        <input
+          type="password"
+          id="confirmPass"
+          name="confirmPass"
+          required
+          class="form-control"
+          placeholder="Repeteix la contrasenya"
+          [ngModel]="confirmarContrasenyaInput()"
+          (ngModelChange)="confirmarContrasenyaInput.set($event)"
+        />
+      </div>
+
+      <footer class="modal-footer">
+        <app-button-custom
+          type="button"
+          variant="outline"
+          (btnClick)="cancelar()">
+          Cancel·lar
+        </app-button-custom>
+
+        <app-button-custom
+          type="submit"
+          variant="primary"
+          [disabled]="!formPass.valid || !esFormulariValid()"
+          [loading]="guardant()">
+          Desar Contrasenya
+        </app-button-custom>
+      </footer>
+
+    </form>
+
+  </div>
+</div>

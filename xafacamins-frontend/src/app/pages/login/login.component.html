@@ -1,0 +1,71 @@
+<main class="login-container">
+  <section class="card-login" aria-labelledby="login-title">
+    <h1 id="login-title">Accés a Xafacamins</h1>
+    <p class="login-subtitle">
+      Introdueix les teves credencials per accedir al panell de l'organitzador o al teu perfil de soci.
+    </p>
+
+    @if (errorMessage()) {
+      <div class="alert-error" role="alert">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <form (ngSubmit)="onSubmit()" #loginForm="ngForm" novalidate>
+      <div class="form-group">
+        <label for="username">Número de Soci *</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          #usernameCtrl="ngModel"
+          class="input-field"
+          placeholder="Ex: 12"
+          [(ngModel)]="username"
+          inputmode="numeric"
+          pattern="[0-9]+"
+          required
+          autocomplete="username"
+        />
+        @if (usernameCtrl.invalid && (usernameCtrl.dirty || usernameCtrl.touched)) {
+          <small class="field-error">
+            @if (usernameCtrl.errors?.['required']) {
+              Cal indicar el número de soci.
+            } @else if (usernameCtrl.errors?.['pattern']) {
+              El número de soci només pot contenir xifres.
+            }
+          </small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="contrasenya">Contrasenya *</label>
+        <input
+          type="password"
+          id="contrasenya"
+          name="contrasenya"
+          #passwordCtrl="ngModel"
+          class="input-field"
+          placeholder="••••••••"
+          [(ngModel)]="contrasenya"
+          required
+          autocomplete="current-password"
+        />
+        @if (passwordCtrl.invalid && (passwordCtrl.dirty || passwordCtrl.touched)) {
+          <small class="field-error">
+            Cal introduir la contrasenya.
+          </small>
+        }
+      </div>
+
+      <button
+        type="submit"
+        class="btn-submit"
+        [disabled]="isLoading()"
+        [attr.aria-busy]="isLoading()"
+      >
+        {{ isLoading() ? 'Carregant...' : 'Entrar a la Plataforma' }}
+      </button>
+    </form>
+  </section>
+</main>

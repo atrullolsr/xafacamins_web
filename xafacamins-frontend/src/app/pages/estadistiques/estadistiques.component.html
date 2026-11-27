@@ -1,0 +1,81 @@
+<main class="estadistiques-container">
+  <!-- Capçalera de Pàgina Unificada -->
+  <header class="page-header">
+    <h1>Mòdul d'Exportació d'Estadístiques a Excel</h1>
+    <p>Consulta les estadístiques generals del club i descarrega els documents consolidats.</p>
+  </header>
+
+  <!-- Targeta Principal del Mòdul -->
+  <section class="select-card">
+    <h2>Generador d'Estadístiques Excel</h2>
+    <p class="section-desc">Selecciona el document que vols descarregar en format .xlsx:</p>
+
+    <div class="selectors-row">
+
+      <!-- 1. Desplegable: Tipus d'Estadística -->
+      <div class="form-group col-tipus">
+        <label for="estadistiquesSelect">Tipus d'Estadística Excel:</label>
+        <app-select-custom
+          id="estadistiquesSelect"
+          [opcions]="opcionsEstadistiquesSelect()"
+          [valorSeleccionat]="estadisticaSeleccionadaId()"
+          [placeholder]="'-- Selecciona una estadística --'"
+          [placeholderCerca]="'🔍 Cerca estadística...'"
+          (selecciona)="seleccionarEstadistica($event)">
+        </app-select-custom>
+      </div>
+
+      <!-- 2. Desplegable: Any / Exercici (Condicional segons computed requereixAny) -->
+      @if (requereixAny()) {
+        <div class="form-group col-any animated-fadeIn">
+          <label for="anySelect">Exercici / Any:</label>
+          <app-select-custom
+            id="anySelect"
+            [opcions]="opcionsAnysSelect()"
+            [valorSeleccionat]="anySeleccionat()"
+            [placeholder]="'-- Any --'"
+            [placeholderCerca]="'🔍 Escriu any...'"
+            (selecciona)="seleccionarAny($event)">
+          </app-select-custom>
+        </div>
+      }
+
+      <!-- 3. Desplegable: Caminador / Soci (Condicional segons computed requereixSoci) -->
+      @if (requereixSoci()) {
+        <div class="form-group col-soci animated-fadeIn">
+          <label for="socisSelect">Caminador / Soci:</label>
+          <app-select-custom
+            id="socisSelect"
+            [opcions]="opcionsSocisSelect()"
+            [valorSeleccionat]="sociSeleccionat()"
+            [placeholder]="'-- Selecciona soci --'"
+            [placeholderCerca]="'🔍 Escriu #soci o nom...'"
+            (selecciona)="seleccionarSoci($event)">
+          </app-select-custom>
+        </div>
+      }
+
+    </div>
+
+    <!-- Botó d'Acció Principal d'Exportació -->
+    <div class="actions-wrapper">
+      <button
+        type="button"
+        class="btn-generate"
+        [disabled]="!potGenerar()"
+        (click)="generarIDescarregarExcel()">
+        @if (generant()) {
+          <span class="spinner-sm"></span>
+          <span>Generant fitxer Excel...</span>
+        } @else {
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Generar i Descarregar Excel (.xlsx)</span>
+        }
+      </button>
+    </div>
+  </section>
+</main>

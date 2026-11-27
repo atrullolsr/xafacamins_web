@@ -1,0 +1,114 @@
+<header class="main-header">
+  <div class="header-container">
+    <!-- Logo -->
+    <a
+      routerLink="/area-personal"
+      class="brand-logo"
+      aria-label="Xafacamins - Anar a l'Àrea Personal"
+      (click)="tancarMenu()"
+    >
+      <img src="logo-xafacamins.png" alt="Logotip Associació Xafacamins" width="150" height="50" />
+    </a>
+
+    <!-- Botón Hamburguesa -->
+    <button
+      type="button"
+      class="hamburger-btn"
+      [class.open]="menuObert()"
+      (click)="toggleMenu()"
+      aria-label="Obrir o tancar menú de navegació"
+      [attr.aria-expanded]="menuObert()"
+    >
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </button>
+
+    <!-- Contenido de Navegación -->
+    <div class="nav-content" [class.show]="menuObert()">
+      <nav aria-label="Navegació principal">
+        <ul class="nav-links">
+          @if (isAuthenticated()) {
+            <li>
+              <a routerLink="/area-personal" routerLinkActive="active" (click)="tancarMenu()">
+                Àrea Personal
+              </a>
+            </li>
+
+            <li>
+              <a routerLink="/caminades" routerLinkActive="active" (click)="tancarMenu()">
+                Caminades
+              </a>
+            </li>
+
+            <!-- Desplegable Admin -->
+            @if (isAdmin()) {
+              <li class="nav-dropdown" [class.open]="dropdownAdminObert()">
+                <button
+                  type="button"
+                  class="dropdown-toggle"
+                  (click)="toggleDropdownAdmin($event)"
+                  aria-haspopup="true"
+                  [attr.aria-expanded]="dropdownAdminObert()"
+                >
+                  Administració ▾
+                </button>
+
+                <ul class="dropdown-menu">
+                  <li>
+                    <a routerLink="/gestio-caminada" routerLinkActive="active" class="link-admin" (click)="tancarMenu()">
+                      Control Assistència
+                    </a>
+                  </li>
+                  <li>
+                    <a routerLink="/gestio-socis" routerLinkActive="active" class="link-admin" (click)="tancarMenu()">
+                      Gestió de Socis
+                    </a>
+                  </li>
+                  <li>
+                    <a routerLink="/estadistiques" routerLinkActive="active" class="link-admin" (click)="tancarMenu()">
+                      Estadístiques Excel
+                    </a>
+                  </li>
+                </ul>
+              </li>
+            }
+          } @else {
+            <li>
+              <a routerLink="/login" routerLinkActive="active" (click)="tancarMenu()">
+                Iniciar Sessió
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
+
+      <!-- Estado de Usuario -->
+      @if (isAuthenticated()) {
+        <div class="user-status">
+          <div class="user-info">
+            <span class="user-name">
+              {{ currentUser()?.nom + ' ' + (currentUser()?.cognoms || '') }}
+            </span>
+            @if (currentUser()?.idUsuari) {
+              <span class="soci-badge">#{{ currentUser()?.idUsuari }}</span>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="btn-logout"
+            (click)="logout()"
+            aria-label="Tancar la sessió actual">
+            Sortir
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</header>
+
+<!-- Backdrop Móvil -->
+@if (menuObert()) {
+  <div class="backdrop" (click)="tancarMenu()" aria-hidden="true"></div>
+}

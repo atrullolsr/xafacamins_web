@@ -1,0 +1,20 @@
+<button
+  [type]="type()"
+  [disabled]="disabled() || loading()"
+  [class]="'custom-btn btn-' + variant() + ' size-' + size() + ' ' + customClass()"
+  [class.full-width]="fullWidth()"
+  [class.is-loading]="loading()"
+  (click)="onClick($event)">
+  
+  <!-- Spinner si està en estat de càrrega -->
+  @if (loading()) {
+    <span class="btn-spinner" aria-hidden="true"></span>
+  } @else if (icon()) {
+    <span class="btn-icon">{{ icon() }}</span>
+  }
+
+  <!-- Contingut projectat (Text/HTML) -->
+  <span class="btn-text">
+    <ng-content></ng-content>
+  </span>
+</button>

@@ -1,0 +1,114 @@
+<main class="assistencia-container">
+  <!-- Capçalera -->
+  <header class="page-header">
+    <div class="header-title-row">
+      <div>
+        <h1>Gestió d'Assistència a Caminades</h1>
+        <p class="subtitle">Selecciona la caminada i registra els socis assistents:</p>
+      </div>
+
+      <app-button-custom
+        type="button"
+        variant="primary"
+        size="sm"
+        (btnClick)="modalCaminada.open()">
+        Crear Caminada
+      </app-button-custom>
+    </div>
+  </header>
+
+  <!-- CAIXA 1: Selecció de Caminada + Afegir Soci -->
+  <section class="select-card">
+    <div class="filters-row">
+      <div class="form-group col-cerca">
+        <label for="caminadaSelect">Selecciona una caminada:</label>
+        <app-select-custom
+          id="caminadaSelect"
+          [opcions]="opcionsCaminadesSelect()"
+          [valorSeleccionat]="caminadaActual()?.idCaminada || null"
+          [placeholder]="'-- Selecciona caminada --'"
+          [placeholderCerca]="'🔍 Cerca caminada...'"
+          (selecciona)="seleccionarCaminada($event)">
+        </app-select-custom>
+      </div>
+
+      @if (caminadaActual()) {
+        <div class="form-group col-soci">
+          <label for="socisSelect">Soci a afegir:</label>
+          @if (!esCaminadaFutura()) {
+            <app-select-custom
+              id="socisSelect"
+              [opcions]="opcionsSocisSelect()"
+              [valorSeleccionat]="sociSeleccionat()?.toString() || null"
+              [placeholder]="'-- Selecciona soci --'"
+              [placeholderCerca]="'🔍 Cerca #soci o nom...'"
+              (selecciona)="seleccionarSoci($event)">
+            </app-select-custom>
+
+          } @else {
+            <p class="text-disabled-notice">
+              🔒 No disponible en caminades previstes.
+            </p>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (caminadaActual(); as caminada) {
+    <!-- CAIXA 2: Llista d'Assistents Confirmats -->
+    <section class="admin-card assistents-card">
+      <header class="assistents-header">
+        <h2>Assistents Confirmats</h2>
+        <div class="assistents-stats">
+          <span class="badge-presents">
+            <strong>{{ assistents().length }}</strong> de <strong>{{ socis().length }}</strong> socis
+          </span>
+        </div>
+      </header>
+
+      <div class="table-responsive">
+        <table class="table-assistents">
+          <thead>
+            <tr>
+              <th>Núm. Soci</th>
+              <th>Nom i Cognoms</th>
+              <th class="text-right">Acció</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (soci of assistents(); track soci.idUsuari) {
+              <tr>
+                <td><strong>#{{ soci.idUsuari }}</strong></td>
+                <td>{{ soci.nom }} {{ soci.cognoms }}</td>
+                <td class="text-right">
+                  <button
+                    type="button"
+                    class="btn-delete-sm"
+                    title="Eliminar assistència"
+                    (click)="eliminarAssistencia(soci.idUsuari.toString())">
+                    🗑️
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3" class="empty-table">
+                  Encara no s'ha registrat cap assistència.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  <!-- Renderitzat del modal -->
+  @if (modalCaminada.isOpen()) {
+    <app-form-modal-caminada
+      (tancat)="modalCaminada.close()"
+      (guardat)="modalCaminada.handleSuccess()">
+    </app-form-modal-caminada>
+  }
+</main>

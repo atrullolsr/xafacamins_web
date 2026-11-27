@@ -1,0 +1,96 @@
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 120px);
+  padding: 1.5rem;
+}
+
+.card-login {
+  background-color: var(--bg-card, #ffffff);
+  border: 2px solid var(--border-color, #cbd5e1);
+  border-radius: var(--border-radius, 8px);
+  padding: 2.5rem;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: var(--shadow-md, 0 10px 15px -3px rgba(0, 0, 0, 0.1));
+
+  h1 {
+    font-size: var(--font-size-xl, 1.8rem);
+    color: var(--color-primary, #1b4332);
+    margin: 0 0 0.5rem 0;
+    text-align: center;
+  }
+
+  .login-subtitle {
+    color: var(--text-muted, #64748b);
+    font-size: var(--font-size-sm, 0.95rem);
+    text-align: center;
+    margin-bottom: 1.75rem;
+  }
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+
+  label {
+    font-weight: 700;
+    color: var(--text-main, #1e293b);
+    margin-bottom: 0.4rem;
+    font-size: var(--font-size-sm, 0.875rem);
+  }
+}
+
+.input-field {
+  min-height: var(--touch-target-min, 44px);
+  padding: 0.6rem 0.85rem;
+  font-size: var(--font-size-md, 1rem);
+  border: 2px solid var(--border-color, #cbd5e1);
+  border-radius: 6px;
+  background-color: var(--bg-card, #ffffff);
+  color: var(--text-main, #1e293b);
+  box-sizing: border-box;
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--color-primary-light, #2e7d32);
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.2);
+  }
+}
+
+.alert-error {
+  background-color: var(--color-danger-bg, #fef2f2);
+  border-left: 4px solid var(--color-danger, #dc2626);
+  color: #991b1b;
+  padding: 0.75rem 1rem;
+  border-radius: var(--border-radius-sm, 4px);
+  margin-bottom: 1.25rem;
+  font-weight: 600;
+  font-size: var(--font-size-sm, 0.875rem);
+}
+
+.btn-submit {
+  width: 100%;
+  min-height: var(--touch-target-min, 44px);
+  background-color: var(--color-primary-light, #2e7d32);
+  color: var(--text-inverse, #ffffff);
+  border: none;
+  border-radius: 6px;
+  font-size: var(--font-size-md, 1rem);
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 0.5rem;
+  transition: background-color 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-primary, #1b4332);
+  }
+
+  &:disabled {
+    background-color: var(--border-color, #cbd5e1);
+    color: var(--text-muted, #64748b);
+    cursor: not-allowed;
+  }
+}

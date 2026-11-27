@@ -1,0 +1,116 @@
+.custom-select-wrapper {
+  position: relative;
+  width: 100%;
+
+  .select-header {
+    width: 100%;
+    height: var(--touch-target-min, 44px);
+    padding: 0 0.65rem 0 0.85rem;
+    font-size: 0.95rem;
+    border: 2px solid var(--border-color, #cbd5e1);
+    border-radius: 6px;
+    background-color: var(--bg-card, #ffffff);
+    color: var(--text-main, #1e293b);
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+
+    .inline-search-input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: none;
+      background: transparent;
+      font-size: 0.95rem;
+      color: var(--text-main, #1e293b);
+      outline: none;
+      padding: 0;
+
+      &::placeholder {
+        color: var(--text-muted, #64748b);
+      }
+    }
+
+    .arrow-btn {
+      border: none;
+      background: transparent;
+      font-size: 0.75rem;
+      color: var(--text-muted, #64748b);
+      cursor: pointer;
+      padding: 0.25rem 0.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    &:hover,
+    &.is-open {
+      border-color: var(--color-primary, #2e7d32);
+    }
+  }
+
+  .select-dropdown-panel {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background-color: var(--bg-card, #ffffff);
+    border: 2px solid var(--color-primary, #2e7d32);
+    border-radius: 6px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    z-index: 100;
+    overflow: hidden;
+
+    .options-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 220px;
+      overflow-y: auto;
+
+      .option-item {
+        padding: 0.65rem 0.85rem;
+        cursor: pointer;
+        font-size: 0.9rem;
+        color: var(--text-main, #1e293b);
+        border-bottom: 1px solid var(--border-color, #f1f5f9);
+
+        .subtext {
+          color: var(--text-muted, #64748b);
+          font-size: 0.85rem;
+        }
+
+        &:hover {
+          background-color: var(--bg-info, #f0fdf4);
+        }
+
+        &.selected {
+          background-color: rgba(46, 125, 50, 0.12);
+          font-weight: bold;
+          color: var(--color-primary, #2e7d32);
+        }
+
+        &.disabled {
+          color: var(--text-muted, #9ca3af);
+          background-color: #f8fafc;
+          cursor: not-allowed;
+          opacity: 0.6;
+
+          &:hover {
+            background-color: #f8fafc;
+          }
+        }
+      }
+
+      .no-results {
+        padding: 0.85rem;
+        color: var(--text-muted, #64748b);
+        font-size: 0.85rem;
+        text-align: center;
+      }
+    }
+  }
+}

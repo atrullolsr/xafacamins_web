@@ -1,0 +1,116 @@
+<main class="profile-container">
+  <!-- Targeta del Perfil del Soci -->
+  <section class="card-profile">
+    <header class="profile-header">
+      <div>
+        <h1>Àrea Personal</h1>
+        <p class="welcome-text">
+          Benvingut/da,
+          <strong>{{ currentUser()?.nom }} {{ currentUser()?.cognoms || currentUser()?.['cognoms'] }}</strong>
+        </p>
+      </div>
+      <span class="badge-soci">{{ isAdmin() ? 'Administrador' : 'Soci #' + currentUser()?.idUsuari }}</span>
+    </header>
+
+    <div class="user-details-grid">
+      <div class="detail-item">
+        <span class="detail-label">Correu electrònic:</span>
+        <span class="detail-value">{{ currentUser()?.email }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Data naixement:</span>
+        <span class="detail-value">{{ currentUser()?.dataNaixement | date:'dd/MM/yyyy' }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Tipus de soci:</span>
+        <span class="detail-value">{{ isAdmin() ? 'Junta Directiva / Organitzador' : 'Soci' }}</span>
+      </div>
+      <app-button-custom variant="outline" (btnClick)="modalContrasenya.open(currentUser())">
+        🔑 Canviar contrasenya
+      </app-button-custom>
+    </div>
+  </section>
+
+  <!-- Mètrics i Estadístiques Reals de l'Any -->
+  <section class="card-stats">
+    <header class="stats-header">
+      <div class="header-title-group">
+        <h2>📊 Resum d'Activitat</h2>
+        <p>Estadístiques basades en les caminades completades i confirmades per la junta.</p>
+      </div>
+
+      <!-- Selector de Temporada / Any amb recalculació reactiva -->
+      <div class="form-group col-any animated-fadeIn">
+        <label for="anySelect">Exercici / Any:</label>
+        <app-select-custom
+          id="anySelect"
+          [opcions]="opcionsAnysSelect()"
+          [valorSeleccionat]="anySeleccionat()"
+          [placeholder]="'-- Any --'"
+          [placeholderCerca]="'🔍 Escriu any...'"
+          (selecciona)="seleccionarAny($event)">
+        </app-select-custom>
+      </div>
+    </header>
+
+    <div class="stats-grid">
+      <!-- 1. Caminades Fetes -->
+      <article class="stat-card">
+        <div class="stat-icon">🥾</div>
+        <div class="stat-info">
+          <span class="stat-number">{{ caminadesCompletades() }}</span>
+          <span class="stat-label">Caminades Fetes</span>
+        </div>
+      </article>
+
+      <!-- 2. Distància Recorreguda -->
+      <article class="stat-card">
+        <div class="stat-icon">📏</div>
+        <div class="stat-info">
+          <span class="stat-number">{{ kmTotals() }} km</span>
+          <span class="stat-label">Distància Recorreguda</span>
+        </div>
+      </article>
+
+      <!-- 3. Temps Recomenat / Acumulat -->
+      <article class="stat-card">
+        <div class="stat-icon">⏱️</div>
+        <div class="stat-info">
+          <span class="stat-number">{{ TimeUtils.formatMinutsAHores(horesTotals()) }}</span>
+          <span class="stat-label">Temps Acumulat</span>
+        </div>
+      </article>
+    </div>
+
+    <!-- Acció d'Exportació a Excel/CSV -->
+     @if (!isAdmin()) {
+      <!-- Acció d'Exportació a Excel/CSV -->
+      <div class="export-box">
+        <p>
+          Pots baixar el teu registre oficial d'activitat de la temporada triada
+          <strong>({{ anySeleccionat() === null ? 'Històric Global' : 'Exercici ' + anySeleccionat() }})</strong>
+          en format Excel:
+        </p>
+        <button
+          type="button"
+          class="btn-export-csv"
+          [disabled]="caminadesCompletades() === 0 || exportantExcel()"
+          (click)="descarregarExcel()"
+          aria-label="Descarregar el meu historial personal en format Excel">
+          @if (exportantExcel()) {
+            <span>Generant Excel...</span>
+          } @else {
+            <span>Descarregar Historial (.XLSX)</span>
+          }
+        </button>
+      </div>
+       }
+  </section>
+
+  @if (modalContrasenya.isOpen() && modalContrasenya.data()) {
+    <app-form-modal-canvi-contrasenya
+      (tancat)="modalContrasenya.close()"
+      (guardat)="modalContrasenya.handleSuccess()">
+    </app-form-modal-canvi-contrasenya>
+  }
+</main>

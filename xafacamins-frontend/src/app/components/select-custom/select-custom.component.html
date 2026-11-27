@@ -1,0 +1,54 @@
+<div class="custom-select-wrapper">
+  <!-- Directament el cercador al mateix nivell + fletxa -->
+  <div class="select-header" [class.is-open]="mostrarDesplegable()">
+    <input
+      type="text"
+      class="inline-search-input"
+      title="Cercador d'opcions"
+      [placeholder]="placeholderCerca()"
+      [attr.aria-label]="placeholderCerca()"
+      [value]="valorVisibleInput()"
+      (focus)="onFocusInput()"
+      (click)="onFocusInput()"
+      (input)="onInputCerca($event)"
+    />
+
+    <button
+      type="button"
+      class="arrow-btn"
+      [attr.aria-label]="mostrarDesplegable() ? 'Tanca desplegable' : 'Obre desplegable'"
+      (click)="toggleDesplegable($event)">
+      {{ mostrarDesplegable() ? '▲' : '▼' }}
+    </button>
+  </div>
+
+  <!-- Llista desplegable d'opcions -->
+  @if (mostrarDesplegable()) {
+    <div
+      class="select-dropdown-panel"
+      role="region"
+      (click)="$event.stopPropagation()"
+      (keyup.enter)="$event.stopPropagation()">
+
+      <ul class="options-list">
+        @for (opcio of opcionsFiltrades(); track opcio.label + opcio.value) {
+          <li
+            class="option-item"
+            role="button"
+            tabindex="0"
+            [class.selected]="valorSeleccionat() === opcio.value"
+            [class.disabled]="opcio.disabled"
+            (click)="seleccionar(opcio)"
+            (keyup.enter)="seleccionar(opcio)">
+            <strong>{{ opcio.label }}</strong>
+            @if (opcio.sublabel) {
+              <span class="subtext"> ({{ opcio.sublabel }})</span>
+            }
+          </li>
+        } @empty {
+          <li class="no-results">Cap resultat trobat</li>
+        }
+      </ul>
+    </div>
+  }
+</div>

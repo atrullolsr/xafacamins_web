@@ -1,0 +1,188 @@
+<div
+  class="modal-overlay"
+  role="region"
+  aria-label="Fons del modal"
+  (keyup.escape)="cancelar()">
+
+  <div
+    class="modal-container"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    (click)="$event.stopPropagation()"
+    (keyup)="$event.stopPropagation()">
+
+    <!-- Capçalera del Modal -->
+    <header class="modal-header">
+      <h2>{{ caminada() ? 'Editar Caminada' : 'Nova Caminada' }}</h2>
+      <button type="button" class="btn-close" (click)="cancelar()" aria-label="Tancar modal">&times;</button>
+    </header>
+
+    <!-- Formulari principal -->
+    <form (ngSubmit)="guardar()" #formCaminada="ngForm" class="modal-body">
+
+      @if (errorMsg()) {
+        <div class="alert-error" role="alert">
+          {{ errorMsg() }}
+        </div>
+      }
+
+      <!-- Fila 1: ID Caminada + Data -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="id_caminada">ID Caminada *</label>
+          <input
+            type="text"
+            id="id_caminada"
+            name="id_caminada"
+            required
+            maxlength="8"
+            minlength="8"
+            pattern="^[0-9]{8}$"
+            class="form-control"
+            [disabled]="esEdicio()"
+            [ngModel]="idCaminadaInput()"
+            (ngModelChange)="idCaminadaInput.set($event)"
+          />
+        </div>
+        <div class="form-group">
+          <label for="data">Data *</label>
+          <input
+            type="date"
+            id="data"
+            name="data"
+            required
+            class="form-control"
+            [ngModel]="dataInput()"
+            (ngModelChange)="onDataChange($event)"
+          />
+        </div>
+      </div>
+
+      <!-- Fila 2: Nom de la Caminada -->
+      <div class="form-group">
+        <label for="nom_caminada">Nom de la Caminada *</label>
+        <input
+          type="text"
+          id="nom_caminada"
+          name="nom_caminada"
+          required
+          class="form-control"
+          placeholder="Ex: Ruta de les Cabanes"
+          [ngModel]="nomCaminadaInput()"
+          (ngModelChange)="nomCaminadaInput.set($event)"
+        />
+      </div>
+
+      <!-- Fila 3: Distància + Durada -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="km">Distància (km) *</label>
+          <input
+            type="number"
+            id="km"
+            name="km"
+            step="0.1"
+            min="0.1"
+            required
+            class="form-control"
+            placeholder="12.5"
+            [ngModel]="kmInput()"
+            (ngModelChange)="kmInput.set($event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="duracio">Durada (hh:mm) *</label>
+          <input
+            type="time"
+            id="duracio"
+            name="duracio"
+            required
+            class="form-control"
+            [ngModel]="duracioInput()"
+            (ngModelChange)="duracioInput.set($event)"
+          />
+        </div>
+      </div>
+
+      <!-- Fila 4: Dificultat + Ubicació -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="dificultat">Dificultat *</label>
+          <select
+            id="dificultat"
+            name="dificultat"
+            class="form-control"
+            [ngModel]="dificultatInput()"
+            (ngModelChange)="dificultatInput.set($event)">
+            <option [ngValue]="1">1 - Fàcil</option>
+            <option [ngValue]="2">2 - Moderada</option>
+            <option [ngValue]="3">3 - Exigent</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="ubicacio">Ubicació / Punt de Sortida</label>
+          <input
+            type="text"
+            id="ubicacio"
+            name="ubicacio"
+            class="form-control"
+            placeholder="Ex: Plaça de la Sort, Les Borges Blanques"
+            [ngModel]="ubicacioInput()"
+            (ngModelChange)="ubicacioInput.set($event)"
+          />
+        </div>
+      </div>
+
+      <!-- Fila 5: Descripció -->
+      <div class="form-group">
+        <label for="descripcio">Descripció o Detalls</label>
+        <textarea
+          id="descripcio"
+          name="descripcio"
+          rows="3"
+          class="form-control"
+          placeholder="Detalls del recorregut, recomanacions..."
+          [ngModel]="descripcioInput()"
+          (ngModelChange)="descripcioInput.set($event)">
+        </textarea>
+      </div>
+
+      <!-- Fila 6: Estat activa -->
+      <div class="form-group form-checkbox">
+        <label for="caminada_activa" class="checkbox-label">
+          <input
+            type="checkbox"
+            id="caminada_activa"
+            name="caminada_activa"
+            [ngModel]="activaInput()"
+            (ngModelChange)="activaInput.set($event)"
+          />
+          <span>Caminada activa</span>
+        </label>
+      </div>
+
+      <!-- Botons d'Acció -->
+      <footer class="modal-footer">
+        <app-button-custom
+          type="button"
+          variant="outline"
+          (btnClick)="cancelar()">
+          Cancel·lar
+        </app-button-custom>
+
+        <app-button-custom
+          type="submit"
+          variant="primary"
+          [disabled]="!formCaminada.valid"
+          [loading]="guardant()">
+          {{ caminada() ? 'Editar Caminada' : 'Crear Caminada' }}
+        </app-button-custom>
+      </footer>
+
+    </form>
+
+  </div>
+</div>

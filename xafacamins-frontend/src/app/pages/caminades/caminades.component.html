@@ -1,0 +1,141 @@
+<main class="caminades-container">
+  <header class="page-header">
+    <div class="header-content">
+      <div>
+        <h1>Historial de Caminades</h1>
+        <p>Consulta les excursions realitzades al club i filtra per exercici o cercador.</p>
+      </div>
+      @if (isAdmin()) {
+        <app-button-custom
+          type="button"
+          variant="primary"
+          (btnClick)="modalCaminada.open()">
+          Nova Caminda
+        </app-button-custom>
+      }
+    </div>
+  </header>
+
+  <section class="select-card">
+    <div class="filters-row">
+      <div class="form-group col-any">
+        <span class="form-label">Exercici / Any:</span>
+        <div class="custom-select-wrapper">
+          <app-select-custom
+            id="anySelect"
+            [opcions]="opcionsAnysSelect()"
+            [valorSeleccionat]="anySeleccionat()"
+            [placeholder]="'-- Any --'"
+            [placeholderCerca]="'🔍 Escriu any...'"
+            (selecciona)="seleccionarAny($event)">
+          </app-select-custom>
+        </div>
+      </div>
+
+      <div class="form-group col-cerca">
+        <label for="inputCerca">Cerca per Nom, Data o Lloc:</label>
+        <input
+          id="inputCerca"
+          type="text"
+          class="input-search-field"
+          title="Cercar caminades"
+          placeholder="🔍 Cerca caminada, data (dd/mm/yyyy) o ubicació..."
+          [attr.aria-label]="'Cercar caminades per nom, data o lloc'"
+          [value]="textCerca()"
+          (input)="onInputCerca($event)"
+        />
+      </div>
+    </div>
+  </section>
+
+  <div class="caminades-list">
+    @for (cam of caminadesFiltrades(); track cam.idCaminada) {
+      <article
+        class="caminada-row"
+        [class.has-admin]="isAdmin()"
+        [attr.aria-labelledby]="'title-' + cam.idCaminada">
+
+        <!-- Columna 1: Nom caminada i descripció -->
+        <div class="col-info">
+          <div class="col-info-top">
+            <h2
+              [id]="'title-' + cam.idCaminada"
+              [attr.title]="cam.nomCaminada">
+              {{ cam.nomCaminada }}
+            </h2>
+            <span class="badge-dificultat" [ngClass]="'dificultat-' + (cam.dificultat || 1)">
+              Dificultat: {{ getDificultatText(cam.dificultat) }}
+            </span>
+          </div>
+          <p
+            class="descripcio"
+            [attr.title]="cam.descripcio || null">
+            {{ cam.descripcio || 'Sense descripció.' }}
+          </p>
+        </div>
+
+        <!-- Columna 2: Data i lloc -->
+        <div class="col-data-lloc">
+          <span class="detail-item">
+            <strong>📅 Data:</strong>
+            <time [attr.datetime]="cam.data" class="data-text">
+              {{ cam.data | date:'dd/MM/yyyy' }}
+            </time>
+          </span>
+          <span class="detail-item">
+            <strong>📍 Lloc:</strong> {{ cam.ubicacio || 'N/A' }}
+          </span>
+        </div>
+
+        <!-- Columna 3: Temps i km -->
+        <div class="col-temps-km">
+          <span class="detail-item">
+            <strong>⏱️ Temps:</strong> {{ TimeUtils.formatMinutsAHores(cam.tempsReal) }}
+          </span>
+          <span class="detail-item">
+            <strong>📏 Distància:</strong> {{ cam.kmReals }} km
+          </span>
+        </div>
+
+        <!-- Columna 4: Admin (compactada) -->
+        @if (isAdmin()) {
+          <div class="col-admin">
+            @if (CaminadaUtils.isCompletada(cam.data ?? undefined)) {
+              <span class="badge-estat completada">✓ Completada</span>
+            } @else {
+              <span class="badge-estat pendent">⏳ Programada</span>
+            }
+            <div class="admin-actions-bar">
+              <app-button-custom
+                type="button"
+                variant="primary"
+                size="sm"
+                customClass="btn-edit btn-compact"
+                (btnClick)="modalCaminada.open(cam)">
+                ✏️ Editar
+              </app-button-custom>
+              <app-button-custom
+                type="button"
+                variant="primary"
+                size="sm"
+                customClass="btn-delete btn-compact"
+                (btnClick)="eliminarCaminada(cam, $event)">
+                🗑️ Eliminar
+              </app-button-custom>
+            </div>
+          </div>
+        }
+      </article>
+    } @empty {
+      <p class="sense-caminades">No hi ha caminades que coincideixin amb el filtre seleccionat.</p>
+    }
+  </div>
+  <!-- Renderitzat del modal -->
+  @if (modalCaminada.isOpen()) {
+    <app-form-modal-caminada
+      [caminada]="modalCaminada.data()"
+      (tancat)="modalCaminada.close()"
+      (guardat)="modalCaminada.handleSuccess()">
+    </app-form-modal-caminada>
+  }
+</main>
