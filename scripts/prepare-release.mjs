@@ -10,22 +10,13 @@ const legacyDistDir = path.join(rootDir, 'xafacamins-frontend', 'dist');
 const frontDistDir = fs.existsSync(pbPublicDir) ? pbPublicDir : legacyDistDir;
 
 const isWin = process.platform === 'win32';
-const isLinux = process.platform === 'linux';
+const binaryName = isWin ? 'pocketbase.exe' : 'pocketbase';
 
-const candidateBinaries = isWin
-  ? [
-      path.join(backendDir, 'pocketbase.exe'),
-      path.join(backendDir, 'bin', 'win32', 'pocketbase.exe'),
-    ]
-  : isLinux
-    ? [
-        path.join(backendDir, 'pocketbase'),
-        path.join(backendDir, 'bin', 'linux', 'pocketbase'),
-      ]
-    : [
-        path.join(backendDir, 'pocketbase'),
-        path.join(backendDir, 'bin', process.platform, 'pocketbase'),
-      ];
+const candidateBinaries = [
+  path.join(backendDir, binaryName),
+  path.join(backendDir, 'bin', process.platform, binaryName),
+  path.join(backendDir, 'bin', isWin ? 'win32' : 'linux', binaryName),
+];
 
 const sourceBinary = candidateBinaries.find((p) => fs.existsSync(p));
 
@@ -36,19 +27,21 @@ if (fs.existsSync(frontDistDir)) {
   fs.cpSync(frontDistDir, path.join(releaseDir, 'front'), { recursive: true, force: true });
   console.log(`Frontend copiat des de "${frontDistDir}" a release/front`);
 } else {
-  console.warn("No s'ha trobat ni xafacamins-backend/pb_public ni xafacamins-frontend/dist");
+  console.warn("Avís: no s'ha trobat ni xafacamins-backend/pb_public ni xafacamins-frontend/dist");
 }
 
 if (sourceBinary) {
-  const destName = path.basename(sourceBinary);
-  const destBinary = path.join(releaseDir, 'back', destName);
-  fs.cpSync(sourceBinary, destBinary, { force: true });
+  const destBinary = path.join(releaseDir, 'back', binaryName);
 
-  if (!isWin) {
-    fs.chmodSync(destBinary, 0o755);
+  if (path.resolve(sourceBinary) !== path.resolve(destBinary)) {
+    fs.cpSync(sourceBinary, destBinary, { force: true });
+
+    if (!isWin) {
+      fs.chmodSync(destBinary, 0o755);
+    }
+
+    console.log(`PocketBase (${process.platform}) copiat a: ${destBinary}`);
   }
-
-  console.log(`Binari (${process.platform}) copiat a: ${destBinary}`);
 } else {
-  console.warn(`No s'ha trobat cap binari de PocketBase per a la plataforma "${process.platform}".`);
+  console.warn(`Avís: no s'ha trobat cap binari "${binaryName}" per copiar.`);
 }

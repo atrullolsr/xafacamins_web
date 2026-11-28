@@ -2,10 +2,10 @@
   "name": "xafacamins_web",
   "private": true,
   "scripts": {
-    "build:front": "npm --prefix xafacamins-frontend run build && node scripts/copy-pocketbase.mjs",
-    "dev": "concurrently -k -n FRONT,BACK -c cyan,green \"npm --prefix xafacamins-frontend start\" \"node scripts/run-dev.mjs\"",
+    "build:front": "npm --prefix xafacamins-frontend run build",
+    "dev": "concurrently -k -n FRONT,BACK -c cyan,green \"npm --prefix xafacamins-frontend start\" \"node scripts/run-pb.mjs --mode=dev\"",
     "release": "npm run build:front && node scripts/prepare-release.mjs",
-    "start:release": "npm run release && node scripts/run-release.mjs"
+    "start:release": "npm run release && node scripts/run-pb.mjs --mode=release"
   },
   "devDependencies": {
     "concurrently": "^10.0.7"
