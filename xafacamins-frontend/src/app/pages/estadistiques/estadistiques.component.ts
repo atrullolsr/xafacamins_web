@@ -229,7 +229,6 @@ export class EstadistiquesComponent implements OnInit {
     this.errorMissatge.set(null);
     this.generant.set(true);
     try {
-      console.log('informe:', this.informeActual());
       await this.generarInformeUseCase.exportar(filtre, this.informeActual() ?? undefined);
     } catch (error) {
       console.error('Error generant i descarregant l\'excel:', error);

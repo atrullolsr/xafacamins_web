@@ -23,6 +23,15 @@ xafacamins-backend/pb_migrations/*.snap
 .env.*
 !.env.example
 
+# Bloquejos temporals d'ofimàtica
+.~lock*
+
+# Ignora tots els fitxers .xlsx per defecte...
+*.xlsx
+# ...però conserva les plantilles base dins de public/plantilles/
+!xafacamins-frontend/public/plantilles/
+!xafacamins-frontend/public/plantilles/**
+
 # Editors i entorns de desenvolupament
 .idea/
 .vscode/*
