@@ -2,9 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const rootDir = process.cwd();
-const frontDistDir = path.join(rootDir, 'xafacamins-frontend', 'dist');
 const backendDir = path.join(rootDir, 'xafacamins-backend');
 const releaseDir = path.join(rootDir, 'release');
+
+const pbPublicDir = path.join(backendDir, 'pb_public');
+const legacyDistDir = path.join(rootDir, 'xafacamins-frontend', 'dist');
+const frontDistDir = fs.existsSync(pbPublicDir) ? pbPublicDir : legacyDistDir;
 
 const isWin = process.platform === 'win32';
 const isLinux = process.platform === 'linux';
@@ -31,9 +34,9 @@ fs.mkdirSync(path.join(releaseDir, 'back'), { recursive: true });
 
 if (fs.existsSync(frontDistDir)) {
   fs.cpSync(frontDistDir, path.join(releaseDir, 'front'), { recursive: true, force: true });
-  console.log('Frontend copiat a release/front');
+  console.log(`Frontend copiat des de "${frontDistDir}" a release/front`);
 } else {
-  console.warn('No s\'ha trobat xafacamins-frontend/dist');
+  console.warn("No s'ha trobat ni xafacamins-backend/pb_public ni xafacamins-frontend/dist");
 }
 
 if (sourceBinary) {

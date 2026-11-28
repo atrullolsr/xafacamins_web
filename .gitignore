@@ -23,6 +23,11 @@ xafacamins-backend/pb_migrations/*.snap
 .env.*
 !.env.example
 
+# Descàrregues temporals de navegadors
+*.crdownload
+*.part
+*.tmp
+
 # Bloquejos temporals d'ofimàtica
 .~lock*
 
