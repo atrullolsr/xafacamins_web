@@ -13,7 +13,7 @@
 
     <form (ngSubmit)="onSubmit()" #loginForm="ngForm" novalidate>
       <div class="form-group">
-        <label for="username">Número de Soci *</label>
+        <label for="username">Número de soci o usuari *</label>
         <input
           type="text"
           id="username"
@@ -22,17 +22,17 @@
           class="input-field"
           placeholder="Ex: 12"
           [(ngModel)]="username"
-          inputmode="numeric"
-          pattern="[0-9]+"
+          inputmode="text"
+          pattern="[a-zA-Z0-9._-]+"
           required
           autocomplete="username"
         />
         @if (usernameCtrl.invalid && (usernameCtrl.dirty || usernameCtrl.touched)) {
           <small class="field-error">
             @if (usernameCtrl.errors?.['required']) {
-              Cal indicar el número de soci.
+              Cal indicar el número de soci o l'usuari.
             } @else if (usernameCtrl.errors?.['pattern']) {
-              El número de soci només pot contenir xifres.
+              Només es permeten lletres, xifres, punts, guions o guions baixos.
             }
           </small>
         }
