@@ -14,7 +14,7 @@
 
     <!-- Capçalera del Modal -->
     <header class="modal-header">
-      <h2>{{ caminada() ? 'Editar Caminada' : 'Nova Caminada' }}</h2>
+      <h2>{{ caminada() ? 'Actualitzar dades' : 'Nova Caminada' }}</h2>
       <button type="button" class="btn-close" (click)="cancelar()" aria-label="Tancar modal">&times;</button>
     </header>
 
@@ -123,7 +123,7 @@
         </div>
 
         <div class="form-group">
-          <label for="ubicacio">Ubicació / Punt de Sortida</label>
+          <label for="ubicacio">Lloc</label>
           <input
             type="text"
             id="ubicacio"
@@ -178,7 +178,7 @@
           variant="primary"
           [disabled]="!formCaminada.valid"
           [loading]="guardant()">
-          {{ caminada() ? 'Editar Caminada' : 'Crear Caminada' }}
+          {{ caminada() ? 'Actualitzar' : 'Crear Caminada' }}
         </app-button-custom>
       </footer>
 

@@ -46,7 +46,6 @@ export class GestioSocisComponent implements OnInit {
     const query = this.cerca().trim().toLowerCase();
     const llista = this.socis() || [];
 
-    // 1. Ordenem numèricament pel idUsuari (1, 2, 3... 10, 11)
     const llistaOrdenada = [...llista].sort((a, b) => {
       const numA = Number(a.idUsuari) || 0;
       const numB = Number(b.idUsuari) || 0;
@@ -55,16 +54,24 @@ export class GestioSocisComponent implements OnInit {
 
     if (!query) return llistaOrdenada;
 
-    // 2. Filtrem mantenint l'ordre numèric
     return llistaOrdenada.filter(s => {
+      const raw = s as unknown as Record<string, unknown>;
       const nomComplet = `${s.nom} ${s.cognoms || ''}`.toLowerCase();
       const numSoci = `#${s.idUsuari}`;
+      const idText = String(s.idUsuari ?? '').toLowerCase();
       const email = s.email?.toLowerCase() || '';
+      const telefon = String(raw['telefon'] ?? raw['tel'] ?? '').toLowerCase();
+      const direccio = String(raw['direccio'] ?? '').toLowerCase();
+      const username = String(raw['username'] ?? '').toLowerCase();
 
       return (
         nomComplet.includes(query) ||
         numSoci.includes(query) ||
-        email.includes(query)
+        idText.includes(query) ||
+        email.includes(query) ||
+        telefon.includes(query) ||
+        direccio.includes(query) ||
+        username.includes(query)
       );
     });
   });

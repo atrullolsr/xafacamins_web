@@ -95,7 +95,7 @@ export class CaminadaUtils {
     for (let a = anyActual; a >= minAny; a--) {
       const teDades = anysAmbDades.has(a);
       opcions.push({
-        label: teDades ? `Exercici ${a}` : `Exercici ${a} (sense activitat)`,
+        label: teDades ? `Any ${a}` : `Any ${a} (sense activitat)`,
         value: a,
         disabled: !teDades
       });

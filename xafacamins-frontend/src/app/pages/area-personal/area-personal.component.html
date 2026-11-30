@@ -25,6 +25,9 @@
         <span class="detail-label">Tipus de soci:</span>
         <span class="detail-value">{{ isAdmin() ? 'Junta Directiva / Organitzador' : 'Soci' }}</span>
       </div>
+      <app-button-custom variant="outline" (btnClick)="modalUsername.open(currentUser())">
+        👤 Canviar username
+      </app-button-custom>
       <app-button-custom variant="outline" (btnClick)="modalContrasenya.open(currentUser())">
         🔑 Canviar contrasenya
       </app-button-custom>
@@ -41,7 +44,7 @@
 
       <!-- Selector de Temporada / Any amb recalculació reactiva -->
       <div class="form-group col-any animated-fadeIn">
-        <label for="anySelect">Exercici / Any:</label>
+        <label for="anySelect">Any:</label>
         <app-select-custom
           id="anySelect"
           [opcions]="opcionsAnysSelect()"
@@ -88,7 +91,7 @@
       <div class="export-box">
         <p>
           Pots baixar el teu registre oficial d'activitat de la temporada triada
-          <strong>({{ anySeleccionat() === null ? 'Històric Global' : 'Exercici ' + anySeleccionat() }})</strong>
+          <strong>({{ anySeleccionat() === null ? 'Històric Global' : 'Any ' + anySeleccionat() }})</strong>
           en format Excel:
         </p>
         <button
@@ -106,6 +109,13 @@
       </div>
        }
   </section>
+
+  @if (modalUsername.isOpen() && modalUsername.data()) {
+    <app-form-modal-canvi-username
+      (tancat)="modalUsername.close()"
+      (guardat)="modalUsername.handleSuccess()">
+    </app-form-modal-canvi-username>
+  }
 
   @if (modalContrasenya.isOpen() && modalContrasenya.data()) {
     <app-form-modal-canvi-contrasenya

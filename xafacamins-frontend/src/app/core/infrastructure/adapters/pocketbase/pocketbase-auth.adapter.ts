@@ -118,6 +118,63 @@ export class PocketbaseAuthAdapter implements IAuthService {
     return this.pb.authStore.token || null;
   }
 
+  async existeixUsername(username: string, excludeIdUsuari?: string): Promise<boolean> {
+    const net = username.trim();
+    if (!net) return false;
+
+    try {
+      const excludeStr = String(excludeIdUsuari ?? '').trim();
+      const filtre = excludeStr
+        ? `username = "${net}" && id_soci != "${excludeStr}"`
+        : `username = "${net}"`;
+
+      await this.pb.collection(PB_COLLECTIONS.USUARIS).getFirstListItem(filtre, {
+        requestKey: null
+      });
+
+      return true;
+    } catch (error: any) {
+      // PocketBase retorna 404 quan no troba cap registre coincident
+      if (error?.status === 404) {
+        return false;
+      }
+      throw error;
+    }
+  }
+
+  async canviarUsername(nouUsername: string, targetId?: string): Promise<void> {
+    const net = nouUsername.trim();
+    const actualUser = this.currentUser();
+    const idBusca = String(targetId ?? actualUser?.idUsuari ?? '').trim();
+
+    if (!idBusca) {
+      throw new Error("No s'ha pogut determinar l'usuari a actualitzar.");
+    }
+
+    // Busquem el record.id intern de PocketBase a partir de id_soci o id
+    const registres = await this.pb.collection(PB_COLLECTIONS.USUARIS).getFullList({
+      filter: `id_soci = "${idBusca}" || id_soci = ${Number(idBusca) || -1} || id = "${idBusca}"`,
+      requestKey: null
+    });
+
+    const record = registres[0];
+    if (!record) {
+      throw new Error("No s'ha trobat el registre de l'usuari a PocketBase.");
+    }
+
+    const actualitzat = await this.pb
+      .collection(PB_COLLECTIONS.USUARIS)
+      .update(record.id, { username: net });
+
+    // Si l'usuari ha canviat el seu propi username, refresquem currentUser si tens senyal
+    if (actualUser && String(actualUser.idUsuari) === String(record['id_soci'] ?? idBusca)) {
+      this.currentUser.set({
+        ...actualUser,
+        username: (actualitzat['username'] as string) || net
+      });
+    }
+  }
+
   async canviarPassword(novaPassword: string, passwordActual?: string, targetUserId?: string): Promise<void> {
     const current = this.currentUser();
     if (!current) throw new Error('Usuari no autenticat');
@@ -176,6 +233,7 @@ export class PocketbaseAuthAdapter implements IAuthService {
 
     return {
       email: String(record?.['email'] ?? ''),
+      username: String(record?.['username'] ?? ''),
       nom: String(record?.['nom'] ?? ''),
       cognoms: String(record?.['cognoms'] ?? ''),
       idUsuari: Number(record?.['id_soci'] ?? 0),

@@ -204,3 +204,40 @@ main {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+/* ==========================================================================
+5. FORMULARIS I CAMPS NO EDITABLES
+   ========================================================================== */
+.form-control[readonly],
+.form-control:disabled {
+  background-color: #e2e8f0;
+  color: var(--text-muted);
+  border-color: var(--border-color);
+  cursor: not-allowed;
+  opacity: 0.85;
+
+  &:hover,
+  &:focus {
+    outline: none;
+    background-color: #e2e8f0;
+    border-color: var(--border-color);
+  }
+}
+
+.badge-readonly {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.4rem;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  border-radius: var(--border-radius-sm);
+  background-color: #e2e8f0;
+  color: var(--text-muted);
+  vertical-align: middle;
+}
+
+.field-hint-readonly {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}

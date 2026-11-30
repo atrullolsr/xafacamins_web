@@ -1,0 +1,73 @@
+<div
+  class="modal-overlay"
+  role="region"
+  aria-label="Fons del modal"
+  (keyup.escape)="cancelar()">
+
+  <div
+    class="modal-container"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    (click)="$event.stopPropagation()"
+    (keyup)="$event.stopPropagation()">
+
+    <header class="modal-header">
+      <div class="header-title">
+        <h2>Canviar Nom d'Usuari</h2>
+        @if (usuariObjectiu(); as u) {
+          <p class="user-subtitle">
+            Usuari: <strong>{{ u.nom }} {{ u.cognoms }} (#{{ u.idUsuari }})</strong>
+            @if (u.username) {
+              <span> — Actual: <strong>{{ u.username }}</strong></span>
+            }
+          </p>
+        }
+      </div>
+      <button type="button" class="btn-close" (click)="cancelar()" aria-label="Tancar modal">&times;</button>
+    </header>
+
+    <form (ngSubmit)="guardar()" #formUsername="ngForm" class="modal-body">
+
+      @if (errorMsg()) {
+        <div class="error-banner">
+          ⚠️ {{ errorMsg() }}
+        </div>
+      }
+
+      <div class="form-group">
+        <label for="nouUsername">Nou Nom d'Usuari *</label>
+        <input
+          type="text"
+          id="nouUsername"
+          name="nouUsername"
+          required
+          minlength="3"
+          class="form-control"
+          placeholder="Ex: albert"
+          [ngModel]="nouUsernameInput()"
+          (ngModelChange)="nouUsernameInput.set($event)"
+        />
+      </div>
+
+      <footer class="modal-footer">
+        <app-button-custom
+          type="button"
+          variant="outline"
+          (btnClick)="cancelar()">
+          Cancel·lar
+        </app-button-custom>
+
+        <app-button-custom
+          type="submit"
+          variant="primary"
+          [disabled]="!formUsername.valid || !esFormulariValid()"
+          [loading]="guardant()">
+          Desar Nom d'Usuari
+        </app-button-custom>
+      </footer>
+
+    </form>
+
+  </div>
+</div>

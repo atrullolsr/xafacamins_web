@@ -12,12 +12,13 @@ import { ModalUtils } from '../../utils/modal.utils';
 import { CaminadaUtils } from '../../utils/caminada.utils';
 import { SelectCustomComponent } from '../../components/select-custom/select-custom.component';
 import { ButtonCustomComponent } from '../../components/button-custom/button-custom.component';
+import { FormModalCanviUsernameComponent } from '../../components/form-modal-canvi-username/form-modal-canvi-username.component';
 import { FormModalCanviContrasenyaComponent } from '../../components/form-modal-canvi-contrasenya/form-modal-canvi-contrasenya.component';
 
 @Component({
   selector: 'app-area-personal',
   standalone: true,
-  imports: [CommonModule, FormsModule, FormModalCanviContrasenyaComponent, SelectCustomComponent, ButtonCustomComponent],
+  imports: [CommonModule, FormsModule, FormModalCanviUsernameComponent, FormModalCanviContrasenyaComponent, SelectCustomComponent, ButtonCustomComponent],
   templateUrl: './area-personal.component.html',
   styleUrl: './area-personal.component.scss'
 })
@@ -97,6 +98,9 @@ export class AreaPersonalComponent implements OnInit {
     });
   });
 
+  public modalUsername = new ModalUtils<User>(() => {
+    alert('Username canviat correctament!');
+  });
   public modalContrasenya = new ModalUtils<User>(() => {
     alert('Contrasenya canviada correctament!');
   });

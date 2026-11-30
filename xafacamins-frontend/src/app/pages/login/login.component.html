@@ -13,7 +13,7 @@
 
     <form (ngSubmit)="onSubmit()" #loginForm="ngForm" novalidate>
       <div class="form-group">
-        <label for="username">Número de soci o usuari *</label>
+        <label for="username">Usuari *</label>
         <input
           type="text"
           id="username"
@@ -23,7 +23,7 @@
           placeholder="Ex: 12"
           [(ngModel)]="username"
           inputmode="text"
-          pattern="[a-zA-Z0-9._-]+"
+          pattern="[-a-zA-Z0-9._]+"
           required
           autocomplete="username"
         />
@@ -46,7 +46,7 @@
           name="contrasenya"
           #passwordCtrl="ngModel"
           class="input-field"
-          placeholder="••••••••"
+          placeholder="•••••"
           [(ngModel)]="contrasenya"
           required
           autocomplete="current-password"

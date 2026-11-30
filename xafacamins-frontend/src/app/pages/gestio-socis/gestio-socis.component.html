@@ -4,7 +4,7 @@
     <div class="header-content">
       <div>
         <h1>Gestió de Socis</h1>
-        <p class="subtitle">Administra l'alta, edició i permisos dels socis de l'associació.</p>
+        <p class="subtitle">Administra l'alta, edició i dades dels socis de l'associació.</p>
       </div>
 
       <app-button-custom
@@ -16,16 +16,16 @@
     </div>
   </header>
 
-  <!-- Targeta de Filtres i Cerca (Estil 100% idèntic a Caminades) -->
+  <!-- Targeta de Filtres i Cerca -->
   <section class="select-card">
     <div class="filters-row">
       <div class="form-group col-cerca">
-        <label for="inputCercaSoci">Cerca per Nom, Cognoms, #Soci o Email:</label>
+        <label for="inputCercaSoci">Cerca per Nom, Cognoms, #Soci, Telèfon, Email o Direcció:</label>
         <input
           id="inputCercaSoci"
           type="text"
           class="input-search-field"
-          placeholder="🔍 Cerca per nom, cognoms, #soci o email..."
+          placeholder="🔍 Cerca per nom, cognoms, #soci, telèfon, email o direcció..."
           [ngModel]="cerca()"
           (ngModelChange)="cerca.set($event)"
         />
@@ -51,8 +51,9 @@
             <tr>
               <th># Soci</th>
               <th>Nom i Cognoms</th>
-              <th>Email</th>
-              <th>Rol</th>
+              <th class="col-tablet">Telèfon</th>
+              <th class="col-desktop">Email</th>
+              <th class="col-desktop">Direcció</th>
               <th class="text-right">Accions</th>
             </tr>
           </thead>
@@ -63,14 +64,10 @@
                 <td class="soci-name">
                   {{ soci.nom }} {{ soci.cognoms }}
                 </td>
-                <td class="soci-email">{{ soci.email || '-' }}</td>
-                <td>
-                  <span class="badge-role" [class.admin]="soci.rol === 'admin'">
-                    {{ soci.rol === 'admin' ? 'Admin' : 'Soci' }}
-                  </span>
-                </td>
+                <td class="col-tablet">{{ $any(soci).telefon || $any(soci).tel || '-' }}</td>
+                <td class="soci-email col-desktop">{{ soci.email || '-' }}</td>
+                <td class="col-desktop">{{ $any(soci).direccio || '-' }}</td>
                 <td class="text-right actions-cell">
-                  <!-- Botó Editar -->
                   <button
                     type="button"
                     class="btn-action edit"
@@ -87,7 +84,6 @@
                     🔑
                   </button>
 
-                  <!-- Botó Eliminar -->
                   <button
                     type="button"
                     class="btn-action delete"
@@ -99,7 +95,7 @@
               </tr>
             } @empty {
               <tr>
-                <td colspan="5" class="empty-table">
+                <td colspan="6" class="empty-table">
                   @if (cerca()) {
                     No s'ha trobat cap soci que coincideixi amb "{{ cerca() }}".
                   } @else {

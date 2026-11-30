@@ -16,6 +16,8 @@ export interface IAuthService {
   logout(): Promise<void>;
   getToken(): string | null;
   
+  existeixUsername(username: string, excludeIdUsuari?: string): Promise<boolean>;
+  canviarUsername(nouUsername: string, targetId?: string): Promise<void>;
   canviarPassword(novaPassword: string, passwordActual?: string, targetUserId?: string): Promise<void>;
 }
 

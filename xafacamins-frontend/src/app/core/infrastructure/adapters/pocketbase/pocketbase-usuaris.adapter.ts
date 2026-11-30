@@ -80,7 +80,7 @@ export class PocketbaseUsuarisAdapter implements ISocisService {
 
   private normalitzarSexe(sexe?: unknown): SexeSoci {
     const val = String(sexe ?? '').trim().toUpperCase();
-    if (val === 'H' || val === 'D' || val === 'NB') return val;
+    if (val === 'H' || val === 'D' || val === 'A') return val;
     return '';
   }
 
@@ -93,6 +93,7 @@ export class PocketbaseUsuarisAdapter implements ISocisService {
 
   private mapToPB(soci: Partial<User>, esCreacio: boolean): Record<string, unknown> {
     const payload: Record<string, unknown> = {};
+    const raw = soci as Record<string, unknown>;
 
     if (soci.idUsuari !== undefined && soci.idUsuari !== null && String(soci.idUsuari).trim() !== '') {
       payload['id_soci'] = Number(soci.idUsuari) || String(soci.idUsuari).trim();
@@ -101,21 +102,52 @@ export class PocketbaseUsuarisAdapter implements ISocisService {
     if (soci.nom !== undefined) payload['nom'] = String(soci.nom ?? '').trim();
     if (soci.cognoms !== undefined) payload['cognoms'] = String(soci.cognoms ?? '').trim();
     if (soci.dni !== undefined) payload['dni'] = String(soci.dni ?? '').trim().toUpperCase();
-    if (soci.sexe !== undefined) payload['sexe'] = this.normalitzarSexe(soci.sexe);
-    if (soci.poblacio !== undefined) payload['poblacio'] = String(soci.poblacio ?? '').trim();
-    if (soci.provincia !== undefined) payload['provincia'] = String(soci.provincia ?? '').trim();
-    if (soci.motiuBaixa !== undefined) payload['motiu_baixa'] = String(soci.motiuBaixa ?? '').trim();
+    if (soci.telefon !== undefined) payload['telefon'] = String(soci.telefon ?? '').trim();
+
+    if (soci.targetaSanitaria !== undefined || raw['targeta_sanitaria'] !== undefined) {
+      const ts = soci.targetaSanitaria ?? raw['targeta_sanitaria'];
+      payload['targeta_sanitaria'] = String(ts ?? '').trim();
+    }
+
+    const direccioVal = raw['direccio'];
+    if (direccioVal !== undefined) {
+      payload['direccio'] = String(direccioVal ?? '').trim();
+    }
+
+    if (soci.sexe !== undefined) {
+      const sexeNet = this.normalitzarSexe(soci.sexe);
+      payload['sexe'] = sexeNet || null;
+    }
+
+    if (soci.codiPostal !== undefined || raw['codi_postal'] !== undefined) {
+      const cp = soci.codiPostal ?? raw['codi_postal'];
+      payload['codi_postal'] = String(cp ?? '').trim();
+    }
+
+    if (soci.municipi !== undefined) {
+      payload['municipi'] = String(soci.municipi ?? '').trim();
+    }
+
+    if (soci.motiuBaixa !== undefined) {
+      payload['motiu_baixa'] = String(soci.motiuBaixa ?? '').trim();
+    }
 
     payload['rol'] = soci.rol || 'soci';
 
-    if (soci.dataNaixement !== undefined) {
-      payload['data_naixement'] = this.formatDataPB(soci.dataNaixement);
+    if (soci.dataNaixement !== undefined || raw['data_naixement'] !== undefined) {
+      payload['data_naixement'] = this.formatDataPB(
+        (soci.dataNaixement ?? raw['data_naixement']) as Date | string | null | undefined
+      );
     }
-    if (soci.dataAlta !== undefined) {
-      payload['data_alta'] = this.formatDataPB(soci.dataAlta);
+    if (soci.dataAlta !== undefined || raw['data_alta'] !== undefined) {
+      payload['data_alta'] = this.formatDataPB(
+        (soci.dataAlta ?? raw['data_alta']) as Date | string | null | undefined
+      );
     }
-    if (soci.dataBaixa !== undefined) {
-      payload['data_baixa'] = this.formatDataPB(soci.dataBaixa);
+    if (soci.dataBaixa !== undefined || raw['data_baixa'] !== undefined) {
+      payload['data_baixa'] = this.formatDataPB(
+        (soci.dataBaixa ?? raw['data_baixa']) as Date | string | null | undefined
+      );
     }
 
     const emailNet = String(soci.email ?? '').trim();
@@ -124,19 +156,26 @@ export class PocketbaseUsuarisAdapter implements ISocisService {
         ? String(soci.idUsuari).trim()
         : '';
 
-    if (esCreacio) {
-      const idFinal = idSociStr || String(Date.now());
-      payload['username'] = idFinal;
+    if (soci.username !== undefined && String(soci.username).trim() !== '') {
+      payload['username'] = String(soci.username).trim();
+    }
 
-      if (emailNet !== '' && emailNet !== '-' && emailNet.includes('@')) {
-        payload['email'] = emailNet;
-      } else {
-        payload['email'] = `soci${idFinal}@xafacamins.local`;
+    const idFinal = idSociStr || String(Date.now());
+    const emailPerDefecte = `soci${idFinal}@xafacamins.local`;
+
+    if (esCreacio) {
+      if (!payload['username']) {
+        payload['username'] = idFinal;
       }
+
+      payload['email'] =
+        emailNet !== '' && emailNet !== '-' && emailNet.includes('@')
+          ? emailNet
+          : emailPerDefecte;
 
       payload['password'] = 'Xafacamins123*';
       payload['passwordConfirm'] = 'Xafacamins123*';
-    } else if (emailNet !== '' && emailNet.includes('@')) {
+    } else if (emailNet !== '' && emailNet !== '-' && emailNet.includes('@')) {
       payload['email'] = emailNet;
     }
 
@@ -144,20 +183,29 @@ export class PocketbaseUsuarisAdapter implements ISocisService {
   }
 
   private mapToUsuarisModel(record: RecordModel): User {
+  const emailRecord =
+    (record['email'] as string | undefined) ??
+    (record as unknown as { email?: string }).email ??
+    '';
+
     return {
       idUsuari: Number(record['id_soci']) || 0,
+      username: (record['username'] as string) || '',
       nom: (record['nom'] as string) || '',
       cognoms: (record['cognoms'] as string) || '',
-      email: (record['email'] as string) || '',
+      email: String(emailRecord).trim(),
       rol: record['rol'] === 'admin' ? 'admin' : 'soci',
       dni: (record['dni'] as string) || '',
+      telefon: (record['telefon'] as string) || '',
+      targetaSanitaria: (record['targeta_sanitaria'] as string) || '',
       sexe: this.normalitzarSexe(record['sexe']),
-      poblacio: (record['poblacio'] as string) || '',
-      provincia: (record['provincia'] as string) || '',
+      codiPostal: (record['codi_postal'] as string) || '',
+      municipi: (record['municipi'] as string) || '',
       dataNaixement: record['data_naixement'] ? new Date(String(record['data_naixement'])) : null,
       dataAlta: record['data_alta'] ? new Date(String(record['data_alta'])) : null,
       dataBaixa: record['data_baixa'] ? new Date(String(record['data_baixa'])) : null,
       motiuBaixa: (record['motiu_baixa'] as string) || '',
-    };
+      direccio: String(record['direccio'] || '')
+    } as User;
   }
 }

@@ -12,16 +12,14 @@
     (click)="$event.stopPropagation()"
     (keyup)="$event.stopPropagation()">
 
-    <!-- Capçalera del Modal -->
     <header class="modal-header">
-      <h2>{{ soci() ? 'Editar Soci' : 'Nou Soci' }}</h2>
+      <h2>{{ soci() ? 'Actualitzar dades' : 'Nou Soci' }}</h2>
       <button type="button" class="btn-close" (click)="cancelar()" aria-label="Tancar modal">&times;</button>
     </header>
 
-    <!-- Formulari del Soci -->
     <form (ngSubmit)="guardar()" #formSoci="ngForm" class="modal-body">
 
-      <!-- Fila 1: Núm. Soci + Username (4 dígits) -->
+      <!-- 1. Identificació (Núm. Soci + Username) -->
       <div class="form-row">
         <div class="form-group">
           <label for="soci_id">Núm. Soci *</label>
@@ -34,13 +32,14 @@
             class="form-control"
             placeholder="Ex: 74"
             [disabled]="esEdicio()"
+            [attr.aria-disabled]="esEdicio() ? true : null"
             [ngModel]="sociIdInput()"
             (ngModelChange)="onSociIdChange($event)"
           />
         </div>
 
         <div class="form-group">
-          <label for="username">Username (4 dígits) *</label>
+          <label for="username">Username (mín. 3) *</label>
           <input
             type="text"
             id="username"
@@ -48,15 +47,14 @@
             required
             minlength="3"
             class="form-control"
-            placeholder="Ex: 0074"
-            [readonly]="!esEdicio()"
+            placeholder="Ex: 074 o joan.garcia"
             [ngModel]="usernameInput()"
             (ngModelChange)="usernameInput.set($event)"
           />
         </div>
       </div>
 
-      <!-- Fila 2: Nom + Cognoms -->
+      <!-- 2. Dades personals: Nom + Cognoms -->
       <div class="form-row">
         <div class="form-group">
           <label for="name">Nom *</label>
@@ -87,8 +85,8 @@
         </div>
       </div>
 
-      <!-- Fila 3: DNI/NIE + Telèfon (opcionals) -->
-      <div class="form-row">
+      <!-- 2b. Dades personals: DNI/NIE + Sexe + Data naixement -->
+      <div class="form-row-3">
         <div class="form-group">
           <label for="dni">DNI / NIE</label>
           <input
@@ -99,35 +97,6 @@
             placeholder="Ex: 12345678A"
             [ngModel]="dniInput()"
             (ngModelChange)="dniInput.set($event)"
-          />
-        </div>
-
-        <div class="form-group">
-          <label for="telefon">Telèfon</label>
-          <input
-            type="tel"
-            id="telefon"
-            name="telefon"
-            class="form-control"
-            placeholder="Ex: 600123456"
-            [ngModel]="telefonInput()"
-            (ngModelChange)="telefonInput.set($event)"
-          />
-        </div>
-      </div>
-
-      <!-- Fila 4: Data Naixement + Sexe -->
-      <div class="form-row">
-        <div class="form-group">
-          <label for="data_naixement">Data naixement *</label>
-          <input
-            type="date"
-            id="data_naixement"
-            name="data_naixement"
-            required
-            class="form-control"
-            [ngModel]="dataNaixementInput()"
-            (ngModelChange)="dataNaixementInput.set($event)"
           />
         </div>
 
@@ -146,40 +115,97 @@
             <option value="A">Altre / No indica</option>
           </select>
         </div>
+
+        <div class="form-group">
+          <label for="data_naixement">Data naixement *</label>
+          <input
+            type="date"
+            id="data_naixement"
+            name="data_naixement"
+            required
+            class="form-control"
+            [ngModel]="dataNaixementInput()"
+            (ngModelChange)="dataNaixementInput.set($event)"
+          />
+        </div>
       </div>
 
-      <!-- Fila 5: Població + Província -->
+      <!-- 3. Adreça: Direcció -->
+      <div class="form-group">
+        <label for="direccio">Direcció *</label>
+        <input
+          type="text"
+          id="direccio"
+          name="direccio"
+          required
+          class="form-control"
+          placeholder="Ex: C/ Doctor Josep Trueta 3"
+          [ngModel]="direccioInput()"
+          (ngModelChange)="direccioInput.set($event)"
+        />
+      </div>
+
+      <!-- 3b. Adreça: Municipi + Codi Postal -->
       <div class="form-row">
         <div class="form-group">
-          <label for="poblacio">Població *</label>
+          <label for="municipi">Municipi *</label>
           <input
             type="text"
-            id="poblacio"
-            name="poblacio"
+            id="municipi"
+            name="municipi"
             required
             class="form-control"
             placeholder="Ex: Les Borges Blanques"
-            [ngModel]="poblacioInput()"
-            (ngModelChange)="poblacioInput.set($event)"
+            [ngModel]="municipiInput()"
+            (ngModelChange)="municipiInput.set($event)"
           />
         </div>
 
         <div class="form-group">
-          <label for="provincia">Província *</label>
+          <label for="codi_postal">Codi Postal *</label>
           <input
             type="text"
-            id="provincia"
-            name="provincia"
+            id="codi_postal"
+            name="codi_postal"
             required
             class="form-control"
-            placeholder="Ex: Lleida"
-            [ngModel]="provinciaInput()"
-            (ngModelChange)="provinciaInput.set($event)"
+            placeholder="Ex: 25400"
+            [ngModel]="CPInput()"
+            (ngModelChange)="CPInput.set($event)"
           />
         </div>
       </div>
 
-      <!-- Fila 6: Data Alta + Data Baixa -->
+      <!-- 3c. Contacte: Telèfon + Email -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="telefon">Telèfon</label>
+          <input
+            type="tel"
+            id="telefon"
+            name="telefon"
+            class="form-control"
+            placeholder="Ex: 600123456"
+            [ngModel]="telefonInput()"
+            (ngModelChange)="telefonInput.set($event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-control"
+            placeholder="Ex: albert@xafacamins.com"
+            [ngModel]="emailInput()"
+            (ngModelChange)="emailInput.set($event)"
+          />
+        </div>
+      </div>
+
+      <!-- 4. Vinculació: Data alta + Data baixa -->
       <div class="form-row">
         <div class="form-group">
           <label for="data_alta">Data d'alta *</label>
@@ -207,7 +233,7 @@
         </div>
       </div>
 
-      <!-- Fila 7: Motiu de baixa -->
+      <!-- 4b. Vinculació: Motiu de baixa -->
       <div class="form-group">
         <label for="motiu_baixa">Motiu de baixa</label>
         <input
@@ -221,7 +247,6 @@
         />
       </div>
 
-      <!-- Botons d'Acció -->
       <footer class="modal-footer">
         <app-button-custom
           type="button"
@@ -235,7 +260,7 @@
           variant="primary"
           [disabled]="!formSoci.valid"
           [loading]="guardant()">
-          {{ soci() ? 'Editar Soci' : 'Crear Soci' }}
+          {{ soci() ? 'Actualitzar' : 'Crear Soci' }}
         </app-button-custom>
       </footer>
 
