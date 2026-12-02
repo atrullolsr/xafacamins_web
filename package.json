@@ -2,10 +2,14 @@
   "name": "xafacamins_web",
   "private": true,
   "scripts": {
+    "dev:front": "npm --prefix xafacamins-frontend start",
+    "dev:back": "node scripts/run-pb.mjs --mode=dev",
+    "dev": "concurrently -k -n FRONT,BACK -c cyan,green \"npm run dev:front\" \"npm run dev:back\"",
     "build:front": "npm --prefix xafacamins-frontend run build",
-    "dev": "concurrently -k -n FRONT,BACK -c cyan,green \"npm --prefix xafacamins-frontend start\" \"node scripts/run-pb.mjs --mode=dev\"",
-    "release": "npm run build:front && node scripts/prepare-release.mjs",
-    "start:release": "npm run release && node scripts/run-pb.mjs --mode=release"
+    "release:front": "npm run build:front && node scripts/prepare-front-release.mjs",
+    "release:back": "node scripts/prepare-back-release.mjs",
+    "start:back:release": "node scripts/run-pb.mjs --mode=release",
+    "release": "npm run release:front && npm run release:back"
   },
   "devDependencies": {
     "concurrently": "^10.0.7"
