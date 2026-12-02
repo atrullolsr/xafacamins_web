@@ -1,43 +1,40 @@
-# Dependències Node (arrel i frontend)
+# Dependències i sortides de compilació
 node_modules/
 xafacamins-frontend/node_modules/
-release/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# Sortida compilada i cau d'Angular
 xafacamins-frontend/dist/
 xafacamins-frontend/.angular/cache/
 xafacamins-frontend/tmp/
 xafacamins-frontend/out-tsc/
 xafacamins-frontend/coverage/
+release/
 
-# Dades i backups locals de PocketBase (no pujar dades ni sessions)
+# PocketBase: binaris, dades locals i sortida estàtica (conserva pb_migrations/)
+xafacamins-backend/pocketbase
+xafacamins-backend/pocketbase.exe
+xafacamins-backend/bin/
 xafacamins-backend/pb_data/
+xafacamins-backend/pb_public/
 xafacamins-backend/pb_migrations/*.snap
 
-# Fitxers d'entorn i secrets locals
+# Entorns i fitxers temporals
 .env
 .env.*
 !.env.example
-
-# Descàrregues temporals de navegadors
 *.crdownload
 *.part
 *.tmp
-
-# Bloquejos temporals d'ofimàtica
 .~lock*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
-# Ignora tots els fitxers .xlsx per defecte...
+# Plantilles (conserva les base dins de public/plantilles/)
 *.xlsx
-# ...però conserva les plantilles base dins de public/plantilles/
 !xafacamins-frontend/public/plantilles/
 !xafacamins-frontend/public/plantilles/**
 
-# Editors i entorns de desenvolupament
+# Editors i sistema operatiu
 .idea/
 .vscode/*
 !.vscode/settings.json
@@ -46,7 +43,5 @@ xafacamins-backend/pb_migrations/*.snap
 !.vscode/extensions.json
 !.vscode/mcp.json
 .history/
-
-# Fitxers del sistema operatiu
 .DS_Store
 Thumbs.db
