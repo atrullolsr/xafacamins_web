@@ -52,7 +52,7 @@ node scripts/prepare-front-release.mjs
 
 ## Desplegament amb Docker (Servidor Ubuntu)
 
-El projecte s'executa a ubuntu-srv (192.168.0.179) des de ~/apps/xafacamins_web (mantenint lliures els ports 3000 i 8083 per a AdGuard Home) i exposa el trànsit web a través de caddy-proxy (ports 80/443).
+El projecte s'executa a ubuntu-srv (192.168.0.179) des de ~/apps/xafacamins_web (mantenint lliures els ports 3000 i 8083 per a AdGuard Home), exposa el trànsit web a través de caddy-proxy (ports 80/443) i és accessible mitjançant Tailscale (`https://ubuntu-srv.tail0047b8.ts.net`).
 
 ```bash
 cd ~/apps/xafacamins_web
@@ -65,7 +65,7 @@ docker compose ps
 docker compose restart xafacamins-front
 ```
 
-* **Accés al servei desplegat:** A través de `caddy-proxy` (ports `80`/`443` o el domini configurat al `Caddyfile`).
+* **Accés al servei desplegat:** A través de `caddy-proxy` (ports `80`/`443` o el domini configurat al `Caddyfile`) i per Tailscale a `https://ubuntu-srv.tail0047b8.ts.net` (amb autenticació d'accés).
 
 ### Sincronització de `pb_data` via `scp`
 Com que `pb_data/` està ignorat a `.gitignore`, per sincronitzar dades entre l'entorn local i el servidor cal aturar prèviament el contenidor `xafacamins-pb` (`docker compose stop xafacamins-pb`) i ajustar permisos (`chown -R albert:albert ...`) quan es transfereixi cap a Linux.
